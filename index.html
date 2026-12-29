@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://*.mzstatic.com; media-src 'self' https://*.itunes.apple.com https://upload.wikimedia.org; connect-src 'self' https://upload.wikimedia.org https://itunes.apple.com; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0d1b1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<title>Ритмика</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav" aria-label="Разделы">
+  <strong class="brand">Ритмика</strong>
+  <button data-view="flow">Поток</button>
+  <button data-view="library">Музыка</button>
+  <button data-view="discover">Новое</button>
+  <button data-view="taste">Мой вкус</button>
+</nav>
+<main id="main" tabindex="-1"></main>
+<section id="bar" aria-label="Плеер" hidden>
+  <button id="open" aria-label="Открыть плеер"><span class="art" id="bar-art"></span><span class="names"><b id="bar-title"></b><small id="bar-artist"></small></span></button>
+  <button id="bar-like" class="icon" aria-label="Нравится"></button>
+  <button id="bar-play" class="icon main" aria-label="Играть"></button>
+  <button id="bar-next" class="icon" aria-label="Следующий трек"></button>
+  <i id="bar-progress"></i>
+</section>
+<dialog id="now" aria-label="Сейчас играет">
+  <button id="close" class="icon" aria-label="Свернуть плеер"></button>
+  <div class="art big" id="now-art"></div>
+  <div class="now-names"><div><h2 id="now-title"></h2><p id="now-artist"></p></div><button id="now-like" class="icon" aria-label="Нравится"></button></div>
+  <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка">
+  <div class="times"><span id="t-now">0:00</span><span id="t-all">0:00</span></div>
+  <div class="controls">
+    <button id="prev" class="icon" aria-label="Предыдущий трек"></button>
+    <button id="now-play" class="icon main" aria-label="Играть"></button>
+    <button id="next" class="icon" aria-label="Следующий трек"></button>
+  </div>
+  <label class="mood">Настроение трека
+    <select id="mood"><option value="">Определить по звуку</option><option value="high">Бодрое</option><option value="mid">Ровное</option><option value="low">Спокойное</option></select>
+  </label>
+  <p id="credit"></p>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="files" type="file" multiple accept=".mp3,.m4a,.aac,.flac,.wav,.ogg,.opus" hidden>
+<input id="profile" type="file" accept=".json,application/json" hidden>
+<audio id="audio" preload="auto" referrerpolicy="no-referrer"></audio>
+<audio id="preview"></audio>
+<script src="app.js" type="module"></script>
+</body>
+</html>
