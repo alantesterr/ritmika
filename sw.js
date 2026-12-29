@@ -1,4 +1,4 @@
-const SHELL = 'ritmika-shell-1', AUDIO = 'ritmika-audio';
+const SHELL = 'ritmika-shell-2', AUDIO = 'ritmika-audio';
 const FILES = ['./', 'app.js', 'store.js', 'style.css', 'icon.png', 'manifest.webmanifest', 'catalog.json', 'recs.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ritmika-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim())));

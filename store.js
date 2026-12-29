@@ -10,6 +10,14 @@ let catalog, recs;
 
 const saved = async () => new Set((await (await caches.open(AUDIO)).keys()).map(r => new URL(r.url).pathname.split('/').pop()));
 const base = async () => catalog ??= await json('catalog.json');
+// Без фонового скрипта адреса saved/ и own/ не работают: берём ссылку или файл напрямую.
+export const ready = () => !!navigator.serviceWorker?.controller;
+const direct = new Map();
+async function ownUrl(t) {
+  if (ready()) return t.file;
+  if (!direct.has(t.id)) { const r = await (await caches.open(AUDIO)).match(t.file); direct.set(t.id, r ? URL.createObjectURL(await r.blob()) : t.file); }
+  return direct.get(t.id);
+}
 export async function library() {
   const stats = new Map();
   for (const [, , id, type, ts] of state.events) {
@@ -18,7 +26,8 @@ export async function library() {
     stats.set(id, s);
   }
   const have = await saved();
-  const all = [...state.own, ...(await base()).map(t => ({ album: '', genre: '', added: 0, ...t, energy: state.energy[t.id], file: have.has(t.id) ? `saved/${t.id}` : t.file }))];
+  const own = await Promise.all(state.own.map(async t => ({ ...t, file: await ownUrl(t) })));
+  const all = [...own, ...(await base()).map(t => ({ album: '', genre: '', added: 0, ...t, energy: state.energy[t.id], file: ready() && have.has(t.id) ? `saved/${t.id}` : t.file }))];
   return {
     hidden: all.filter(t => state.hidden[t.id]?.[0]).length, taste: state.taste,
     tracks: all.filter(t => !state.hidden[t.id]?.[0]).map(t => ({ plays: 0, skips: 0, last: null, ...t, ...stats.get(t.id), liked: state.likes[t.id]?.[0] || 0, mood: state.moods[t.id]?.[0] || null })),

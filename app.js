@@ -191,7 +191,7 @@ function trackList() {
 }
 const mb = n => `${Math.round(n / 1e6)} МБ`;
 function offlineBox() {
-  if (!S.left) return null;
+  if (!S.left || !db.ready()) return null;
   if (S.saving) return el('p', { id: 'saving' }, S.saving);
   if (!S.left.left.length) return el('p', { class: 'dim' }, 'Вся подборка сохранена и играет без интернета.');
   return el('button', { class: 'plain', onclick: saveAll }, `Сохранить для офлайна, около ${mb(S.left.bytes)}`);
@@ -284,6 +284,7 @@ addEventListener('dragover', e => { e.preventDefault(); document.body.classList.
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
 addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); if (e.dataTransfer.files.length) upload(e.dataTransfer.files); });
 
+navigator.serviceWorker?.addEventListener('controllerchange', () => load().catch(() => {}));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Офлайн недоступен', e));
 load().then(async () => { S.left = await db.offline(); if (S.view === 'library') render(); })
   .catch(e => main.replaceChildren(el('h1', {}, 'Не загрузилось'), el('p', {}, navigator.onLine ? e.message : 'Нет интернета, а плеер ещё не сохранён на устройстве.')));
